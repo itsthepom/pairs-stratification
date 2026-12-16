@@ -192,6 +192,16 @@ class results:
             if line.EWPair not in self.pairData:
                 self.pairData[line.EWPair] = pairData(1)
             self.pairData[line.EWPair].add(eventType, newTraveller.boardNum, topScore, False, line)
+            arrowMatch = False
+            nonArrowMatch = False
+            if (self.tournament.boardsPlayedUpdate == 1):
+                # We've started recording the number of boards per round.
+                nonArrowMatch = (self.tournament.lastPair[0] == line.NSPair) and (self.tournament.lastPair[1] == line.EWPair)
+                arrowMatch    = (self.tournament.lastPair[1] == line.NSPair) and (self.tournament.lastPair[0] == line.EWPair)
+            if (self.tournament.boardsPlayedUpdate == 0) or arrowMatch or nonArrowMatch:
+                self.tournament.boardsPlayedUpdate = 1
+                self.tournament.boardsPerRound = self.tournament.boardsPerRound + 1
+                self.tournament.lastPair = [line.NSPair, line.EWPair]
         return newTraveller
 
     def setPositions(self, eventType, direction: list):
@@ -294,12 +304,6 @@ class tournament:
 
     def addTraveller(self, board: any):
         newTraveller = self.resultSet.addTraveller(self.eventType, board)
-        if (self.boardsPlayedUpdate == 0) or (self.boardsPlayedUpdate == 1 and (self.lastPair[0] == newTraveller.travellerLines[0].NSPair) and (self.lastPair[1] == newTraveller.travellerLines[0].EWPair)):
-            self.boardsPlayedUpdate = 1
-            self.boardsPerRound = self.boardsPerRound + 1
-            self.lastPair = [newTraveller.travellerLines[0].NSPair, newTraveller.travellerLines[0].EWPair]
-        else:
-            self.boardsPlayedUpdate = 2
 
     def addResult(self, pair: any):
         self.resultSet.addResult(pair)
