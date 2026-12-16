@@ -7,7 +7,7 @@
 from abc import ABC, abstractmethod
 
 AppName="Pairs Stratification Program"
-AppVersion="1.07.04"
+AppVersion="1.07.05"
 
 class baseUIClass(ABC):
     @abstractmethod
